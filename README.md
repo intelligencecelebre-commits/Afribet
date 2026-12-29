@@ -6,7 +6,8 @@ Stack : Next.js 15 App Router, TypeScript, Supabase Auth/Postgres, Vercel.
 
 ### API-Football / API-Sports (source principale)
 - Le plan gratuit annoncé est limité à 100 requêtes par jour ; vérifier les limites affichées dans le tableau de bord.
-- Utilisé pour les rencontres, statuts, scores, calendriers et les cotes pré-match effectivement disponibles pour le compte.
+- Utilisé pour les rencontres à venir et en cours, statuts, scores, calendriers et les cotes pré-match effectivement disponibles pour le compte.
+- Les rencontres terminées, annulées ou reportées sont exclues de la liste proposée aux utilisateurs.
 - Les cotes sont récupérées sur `/odds`, avec cache serveur de trois heures pour limiter la consommation du quota.
 - Les rencontres sont mises en cache une heure.
 - La disponibilité des cotes dépend de la compétition, du match, du bookmaker, du marché et du plan.
@@ -14,6 +15,7 @@ Stack : Next.js 15 App Router, TypeScript, Supabase Auth/Postgres, Vercel.
 ### Football-Data.org (source complémentaire / secours)
 - Le plan gratuit couvre un ensemble limité de compétitions.
 - Utilisé pour calendriers, résultats, scores et classements selon la couverture.
+- Les statuts terminés, annulés et reportés ne sont pas proposés comme rencontres jouables.
 - Football-Data.org n'est pas une source de cotes bookmaker dans cette intégration : aucune cote n'est fabriquée à partir de cette API.
 - Les réponses sont mises en cache six heures.
 

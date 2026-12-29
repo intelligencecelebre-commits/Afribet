@@ -31,8 +31,14 @@ function dateInLome(offsetDays = 0) {
   return `${y}-${m}-${d}`;
 }
 
+const API_FOOTBALL_OPEN_STATUSES = new Set(["NS", "TBD", "1H", "HT", "2H", "ET", "BT", "P", "LIVE"]);
+const FOOTBALL_DATA_OPEN_STATUSES = new Set(["SCHEDULED", "TIMED", "IN_PLAY", "PAUSED"]);
+
 function fromApiFootball(rows: any[]): Match[] {
-  return rows.map((row) => ({
+  // Ne jamais présenter un match terminé comme une possibilité de pari.
+  return rows
+    .filter((row) => API_FOOTBALL_OPEN_STATUSES.has(String(row.fixture?.status?.short ?? "")))
+    .map((row) => ({
     id: `apisports-${row.fixture?.id}`,
     league: row.league?.name ?? "Compétition",
     country: row.league?.country ?? "",
@@ -50,7 +56,9 @@ function fromApiFootball(rows: any[]): Match[] {
 }
 
 function fromFootballData(rows: any[]): Match[] {
-  return rows.map((row) => ({
+  return rows
+    .filter((row) => FOOTBALL_DATA_OPEN_STATUSES.has(String(row.status ?? "")))
+    .map((row) => ({
     id: `football-data-${row.id}`,
     league: row.competition?.name ?? "Compétition",
     country: row.area?.name ?? "",
@@ -172,7 +180,12 @@ export async function GET() {
         mode: "live-data",
         updatedAt: new Date().toISOString(),
         quotaRemaining: primary.remaining,
-        matches: await attachRealOdds(primary.matches),
+        matches: (await attachRealOdds(primary.matches)).sort((a, b) => {
+          const aLive = ["1H", "HT", "2H", "ET", "BT", "P", "LIVE"].includes(a.status);
+          const bLive = ["1H", "HT", "2H", "ET", "BT", "P", "LIVE"].includes(b.status);
+          if (aLive !== bLive) return aLive ? -1 : 1;
+          return new Date(a.kickoff).getTime() - new Date(b.kickoff).getTime();
+        }),
       });
     }
     if (process.env.API_FOOTBALL_KEY) errors.push("API-Football : aucune rencontre trouvée pour cette période.");
@@ -188,7 +201,7 @@ export async function GET() {
         mode: "live-data",
         updatedAt: new Date().toISOString(),
         quotaRemaining: null,
-        matches: secondary,
+        matches: secondary.sort((a, b) => new Date(a.kickoff).getTime() - new Date(b.kickoff).getTime()),
       });
     }
     if (process.env.FOOTBALL_DATA_TOKEN) errors.push("Football-Data.org : aucune rencontre disponible dans la couverture gratuite.");
