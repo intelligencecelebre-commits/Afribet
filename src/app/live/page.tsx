@@ -1,0 +1,2 @@
+import Matches from "@/components/matches";
+export default function Live(){return <main className="wrap"><section className="pagehead"><span className="eyebrow">LIVE CENTER</span><h1>En direct</h1><p className="muted">Les statuts et scores proviennent des fournisseurs configurés. Le forfait gratuit ne garantit pas un flux seconde par seconde ; la fraîcheur dépend des quotas et de la couverture.</p></section><Matches liveOnly/></main>}

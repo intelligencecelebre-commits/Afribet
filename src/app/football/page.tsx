@@ -1,0 +1,2 @@
+import Matches from "@/components/matches";
+export default function Football(){return <main className="wrap"><section className="pagehead"><span className="eyebrow">PROGRAMME FOOTBALL</span><h1>Matchs & marchés</h1><p className="muted">Calendrier, scores et cotes issus des API configurées. Les marchés indisponibles ne sont pas inventés. Les tickets restent en aperçu dans cette version.</p></section><Matches/></main>}
